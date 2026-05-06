@@ -5,25 +5,39 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+// App color palette (Swedish strings and gentle health-diary colors)
+const ColorsPalette = {
+  background: '#FBF9F4',
+  primaryGreen: '#80A98A',
+  lightGreen: '#E5EFE8',
+  beige: '#E6D7CC',
+  card: '#FFFFFF',
+  text: '#1F2F35',
+};
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
+    text: ColorsPalette.text,
+    background: ColorsPalette.background,
+    tint: ColorsPalette.primaryGreen,
     icon: '#687076',
     tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    tabIconSelected: ColorsPalette.primaryGreen,
+    card: ColorsPalette.card,
+    lightGreen: ColorsPalette.lightGreen,
+    beige: ColorsPalette.beige,
   },
   dark: {
+    // Keep a simple dark fallback using the same green as accent
     text: '#ECEDEE',
     background: '#151718',
-    tint: tintColorDark,
+    tint: ColorsPalette.primaryGreen,
     icon: '#9BA1A6',
     tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    tabIconSelected: ColorsPalette.primaryGreen,
+    card: '#0F1415',
+    lightGreen: '#0A1411',
+    beige: '#1A1412',
   },
 };
 
