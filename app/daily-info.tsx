@@ -1,48 +1,40 @@
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, TextInput, Button, Switch } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, TextInput, Pressable, ScrollView, Platform, Text } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { saveDailyInfo, loadDailyInfo, DailyInfo } from '@/storage';
 import { useRouter } from 'expo-router';
+import { MaterialIcons } from '@expo/vector-icons';
+import Stepper from '@/components/ui/stepper';
+import SliderBar from '@/components/ui/sliderbar';
 
 export default function DailyInfoScreen() {
   const router = useRouter();
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [coffee, setCoffee] = useState('0');
-  const [water, setWater] = useState('0');
-  const [alcohol, setAlcohol] = useState('0');
-  const [otherCaffeine, setOtherCaffeine] = useState(false);
-  const [stress, setStress] = useState('5');
-  const [sleepHours, setSleepHours] = useState('8');
-  const [exercise, setExercise] = useState(false);
-  const [foodNotes, setFoodNotes] = useState('');
 
-  useEffect(() => {
-    (async () => {
-      const all = await loadDailyInfo();
-      const existing = all.find((d) => d.date.slice(0, 10) === date);
-      if (existing) {
-        setCoffee(String(existing.coffee));
-        setWater(String(existing.water));
-        setAlcohol(String(existing.alcohol));
-        setOtherCaffeine(Boolean(existing.otherCaffeine));
-        setStress(String(existing.stress));
-        setSleepHours(String(existing.sleepHours));
-        setExercise(Boolean(existing.exercise));
-        setFoodNotes(existing.foodNotes || '');
-      }
-    })();
-  }, [date]);
+  // Numbers for easier math with steppers/sliders
+  const [coffee, setCoffee] = useState<number>(0);
+  const [water, setWater] = useState<number>(0);
+  const [alcohol, setAlcohol] = useState<number>(0);
+  const [otherCaffeine, setOtherCaffeine] = useState<boolean>(false);
+  const [stress, setStress] = useState<number>(0);
+  const [sleepHours, setSleepHours] = useState<number>(0);
+  const [exercise, setExercise] = useState<boolean>(false);
+  const [foodNotes, setFoodNotes] = useState<string>('');
+
+  // NOTE: We intentionally do not auto-load saved values when opening this screen
+  // to keep the form empty when the user returns. Loading previous entries
+  // should be explicit (future enhancement).
 
   async function onSave() {
     const info: DailyInfo = {
       date,
-      coffee: Number(coffee) || 0,
-      water: Number(water) || 0,
-      alcohol: Number(alcohol) || 0,
+      coffee,
+      water,
+      alcohol,
       otherCaffeine,
-      stress: Number(stress) || 0,
-      sleepHours: Number(sleepHours) || 0,
+      stress,
+      sleepHours,
       exercise,
       foodNotes,
     };
@@ -50,48 +42,243 @@ export default function DailyInfoScreen() {
     router.push('/');
   }
 
+  // Simple ToggleSwitch (kept inline)
+  function ToggleSwitch({ value, onToggle }: { value: boolean; onToggle: () => void }) {
+    return (
+      <Pressable onPress={onToggle} style={styles.switchWrap}>
+        <View style={[styles.switchTrack, { backgroundColor: value ? '#80A98A' : '#DDD6CE' }]}>
+          <View style={[styles.switchThumb, { left: value ? 22 : 2 }]} />
+        </View>
+      </Pressable>
+    );
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <ThemedText type="title">Logga daglig info</ThemedText>
-      <ThemedText>Datum (YYYY-MM-DD)</ThemedText>
-      <TextInput style={styles.input} value={date} onChangeText={setDate} />
+    <ThemedView style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Pressable onPress={() => router.back()} style={styles.backButton}>
+            <MaterialIcons name="arrow-back-ios" size={18} color="#55786C" />
+          </Pressable>
+          <Text style={styles.headerTitle}>Daglig info</Text>
+        </View>
 
-      <ThemedText>Kaffe, antal koppar</ThemedText>
-      <TextInput style={styles.input} keyboardType="numeric" value={coffee} onChangeText={setCoffee} />
+        {/* Date field */}
+        <Text style={styles.label}>Datum</Text>
+        <View style={styles.inputRow}>
+          <TextInput
+            style={styles.dateInput}
+            value={date}
+            onChangeText={setDate}
+            placeholder="YYYY-MM-DD"
+            placeholderTextColor="#B6B1AA"
+          />
+        </View>
 
-      <ThemedText>Vatten, antal glas</ThemedText>
-      <TextInput style={styles.input} keyboardType="numeric" value={water} onChangeText={setWater} />
+        {/* Dryck */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Dryck</Text>
 
-      <ThemedText>Alkohol, antal enheter</ThemedText>
-      <TextInput style={styles.input} keyboardType="numeric" value={alcohol} onChangeText={setAlcohol} />
+          <View style={styles.row}> 
+            <Text style={styles.rowLabel}>Kaffe (koppar)</Text>
+            <Stepper value={coffee} onChange={setCoffee} />
+          </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <ThemedText>Annan koffein</ThemedText>
-        <Switch value={otherCaffeine} onValueChange={setOtherCaffeine} />
-      </View>
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>Vatten (glas)</Text>
+            <Stepper value={water} onChange={setWater} />
+          </View>
 
-      <ThemedText>Stress (0–10)</ThemedText>
-      <TextInput style={styles.input} keyboardType="numeric" value={stress} onChangeText={setStress} />
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>Alkohol (enheter)</Text>
+            <Stepper value={alcohol} onChange={setAlcohol} />
+          </View>
 
-      <ThemedText>Sömn, timmar</ThemedText>
-      <TextInput style={styles.input} keyboardType="numeric" value={sleepHours} onChangeText={setSleepHours} />
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>Annat koffein</Text>
+              <ToggleSwitch value={otherCaffeine} onToggle={() => setOtherCaffeine(!otherCaffeine)} />
+          </View>
+        </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <ThemedText>Motion idag</ThemedText>
-        <Switch value={exercise} onValueChange={setExercise} />
-      </View>
+        {/* Välmående */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Välmående</Text>
 
-      <ThemedText>Matanteckningar</ThemedText>
-      <TextInput style={[styles.input, { height: 100 }]} multiline value={foodNotes} onChangeText={setFoodNotes} />
+          <View style={styles.rowWithBar}>
+            <Text style={styles.rowLabel}>Stress</Text>
+            <Text style={styles.valueLabel}>{stress}/10</Text>
+          </View>
+          <SliderBar min={0} max={10} value={stress} onChange={setStress} />
 
-      <View style={{ marginTop: 12 }}>
-        <Button title="Spara daglig info" onPress={onSave} />
-      </View>
+          <View style={styles.rowWithBar}>
+            <Text style={styles.rowLabel}>Sömn</Text>
+            <Text style={styles.valueLabel}>{sleepHours}h</Text>
+          </View>
+          <SliderBar min={0} max={24} value={sleepHours} onChange={setSleepHours} />
+
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>Motion idag?</Text>
+            <Pressable onPress={() => setExercise(!exercise)} style={styles.switchWrap}>
+              <View
+                style={[
+                  styles.switchTrack,
+                  { backgroundColor: exercise ? '#80A98A' : '#DDD6CE' },
+                ]}
+              >
+                <View style={[styles.switchThumb, { left: exercise ? 22 : 2 }]} />
+              </View>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Mat */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Mat</Text>
+          <Text style={[styles.label, { marginTop: 12 }]}>Matanteckningar</Text>
+          <TextInput
+            multiline
+            value={foodNotes}
+            onChangeText={setFoodNotes}
+            placeholder="Skriv vad du åt idag..."
+            placeholderTextColor="#B6B1AA"
+            style={styles.textArea}
+          />
+        </View>
+
+        <Pressable style={styles.saveButton} onPress={onSave}>
+          <Text style={styles.saveButtonText}>Spara daglig info</Text>
+        </Pressable>
+
+        <View style={{ height: 48 }} />
+      </ScrollView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 8 },
-  input: { backgroundColor: '#fff', padding: 8, borderRadius: 8 },
+  screen: { flex: 1, backgroundColor: '#FBF9F4' },
+  content: {
+    width: '100%',
+    maxWidth: 920,
+    alignSelf: 'center',
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    paddingBottom: 40,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5DED5',
+    marginBottom: 12,
+  },
+  backButton: { padding: 6, marginRight: 6 },
+  headerTitle: { fontSize: 20, fontWeight: '700', color: '#1F2F35' },
+  label: { color: '#55786C', marginTop: 8, marginBottom: 6 },
+
+  inputRow: { marginBottom: 8 },
+  dateInput: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E5DED5',
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 14,
+    color: '#1F2F35',
+  },
+
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    padding: 20,
+    marginTop: 14,
+    borderWidth: 1,
+    borderColor: '#E5DED5',
+  },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: '#1F2F35' },
+
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 },
+  rowLabel: { color: '#1F2F35', fontSize: 15 },
+  valueLabel: { color: '#1F2F35', fontWeight: '700' },
+
+  stepperRow: { flexDirection: 'row', alignItems: 'center' },
+  stepperButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#E5EFE8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: 6,
+  },
+  pressed: { opacity: 0.8 },
+  stepperIcon: { color: '#55786C', fontSize: 18, lineHeight: 18 },
+  stepperValue: { minWidth: 28, textAlign: 'center', color: '#1F2F35', fontWeight: '700' },
+
+  switchWrap: { padding: 6 },
+  switchTrack: {
+    width: 46,
+    height: 26,
+    borderRadius: 16,
+    padding: 2,
+    position: 'relative',
+  },
+  switchThumb: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    position: 'absolute',
+    top: 2,
+  },
+
+  rowWithBar: { marginTop: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sliderContainer: {
+    marginTop: 10,
+    height: 28,
+    justifyContent: 'center',
+  },
+  sliderTrack: {
+    height: 12,
+    borderRadius: 12,
+    backgroundColor: '#E5EFE8',
+  },
+  sliderFill: {
+    position: 'absolute',
+    left: 0,
+    top: 10,
+    height: 12,
+    borderRadius: 12,
+    backgroundColor: '#80A98A',
+  },
+  sliderThumb: {
+    position: 'absolute',
+    top: 4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#80A98A',
+  },
+
+  textArea: {
+    marginTop: 8,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5DED5',
+    borderRadius: 14,
+    padding: 14,
+    minHeight: 100,
+    textAlignVertical: 'top',
+    color: '#1F2F35',
+  },
+
+  saveButton: {
+    marginTop: 18,
+    backgroundColor: '#80A98A',
+    borderRadius: 18,
+    paddingVertical: Platform.select({ ios: 16, default: 16 }),
+    alignItems: 'center',
+  },
+  saveButtonText: { color: '#FFFFFF', fontWeight: '700' },
 });
