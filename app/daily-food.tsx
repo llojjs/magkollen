@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, TextInput, Pressable, ScrollView, Text } from 'react-native';
 import { ThemedView } from '@/components/themed-view';
 import { saveDailyInfo, loadDailyInfo, DailyInfo } from '@/storage';
@@ -8,6 +8,15 @@ export default function DailyFoodScreen() {
   const router = useRouter();
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [foodNotes, setFoodNotes] = useState<string>('');
+
+  useEffect(() => {
+    (async () => {
+      const all = await loadDailyInfo();
+      const dateKey = date.slice(0, 10);
+      const existing = all.find((d) => d.date.slice(0, 10) === dateKey);
+      if (existing && existing.foodNotes) setFoodNotes(existing.foodNotes);
+    })();
+  }, [date]);
 
   async function onSave() {
     const all = await loadDailyInfo();
@@ -52,7 +61,7 @@ export default function DailyFoodScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FBF9F4' },
-  content: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 40 },
+  content: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 40, alignSelf: 'center', width: '100%', maxWidth: 1000 },
   label: { color: '#55786C', marginTop: 8, marginBottom: 6 },
   dateInput: { backgroundColor: '#FFFFFF', borderColor: '#E5DED5', borderWidth: 1, borderRadius: 14, padding: 14, color: '#1F2F35' },
   card: { backgroundColor: '#FFFFFF', borderRadius: 22, padding: 20, marginTop: 14, borderWidth: 1, borderColor: '#E5DED5' },

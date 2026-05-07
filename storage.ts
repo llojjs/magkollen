@@ -18,6 +18,7 @@ export type DailyInfo = {
     name: string;
     amount: number;
   }>;
+  wellbeingSaved?: boolean;
   stress: number; // 0-10
   sleepHours: number;
   exercise: boolean;
