@@ -12,7 +12,12 @@ export type DailyInfo = {
   coffee: number;
   water: number;
   alcohol: number;
-  otherCaffeine: boolean;
+  // otherCaffeine removed in favor of an explicit list of otherDrinks
+  otherDrinks?: Array<{
+    id?: string;
+    name: string;
+    amount: number;
+  }>;
   stress: number; // 0-10
   sleepHours: number;
   exercise: boolean;

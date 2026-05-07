@@ -16,7 +16,9 @@ export default function DailyInfoScreen() {
   const [coffee, setCoffee] = useState<number>(0);
   const [water, setWater] = useState<number>(0);
   const [alcohol, setAlcohol] = useState<number>(0);
-  const [otherCaffeine, setOtherCaffeine] = useState<boolean>(false);
+  const [otherDrinks, setOtherDrinks] = useState<Array<{ id: string; name: string; amount: number }>>([]);
+  const [newDrinkName, setNewDrinkName] = useState<string>('');
+  const [showAddInput, setShowAddInput] = useState<boolean>(false);
   const [stress, setStress] = useState<number>(0);
   const [sleepHours, setSleepHours] = useState<number>(0);
   const [exercise, setExercise] = useState<boolean>(false);
@@ -32,7 +34,7 @@ export default function DailyInfoScreen() {
       coffee,
       water,
       alcohol,
-      otherCaffeine,
+      otherDrinks: otherDrinks.length ? otherDrinks : undefined,
       stress,
       sleepHours,
       exercise,
@@ -40,17 +42,6 @@ export default function DailyInfoScreen() {
     };
     await saveDailyInfo(info);
     router.push('/');
-  }
-
-  // Simple ToggleSwitch (kept inline)
-  function ToggleSwitch({ value, onToggle }: { value: boolean; onToggle: () => void }) {
-    return (
-      <Pressable onPress={onToggle} style={styles.switchWrap}>
-        <View style={[styles.switchTrack, { backgroundColor: value ? '#80A98A' : '#DDD6CE' }]}>
-          <View style={[styles.switchThumb, { left: value ? 22 : 2 }]} />
-        </View>
-      </Pressable>
-    );
   }
 
   return (
@@ -95,10 +86,56 @@ export default function DailyInfoScreen() {
             <Stepper value={alcohol} onChange={setAlcohol} />
           </View>
 
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Annat koffein</Text>
-              <ToggleSwitch value={otherCaffeine} onToggle={() => setOtherCaffeine(!otherCaffeine)} />
-          </View>
+          {/* Custom / andra drycker (direkt synliga) */}
+          <View style={{ marginTop: 12 }}>
+              {/* Existing custom drinks appear above the add-controls */}
+              {otherDrinks.map((drink) => (
+                <View key={drink.id} style={[styles.row, { marginTop: 12 }]}> 
+                  <Text style={styles.rowLabel}>{drink.name}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Stepper
+                      value={drink.amount}
+                      onChange={(n) => {
+                        if (n <= 0) {
+                          setOtherDrinks((d) => d.filter((x) => x.id !== drink.id));
+                        } else {
+                          setOtherDrinks((d) => d.map((x) => (x.id === drink.id ? { ...x, amount: n } : x)));
+                        }
+                      }}
+                    />
+                  </View>
+                </View>
+              ))}
+
+              {/* Add new drink controls; collapse after add */}
+              <Text style={[styles.label, { marginBottom: 8, marginTop: 12 }]}>Lägg till annan dryck</Text>
+              {showAddInput ? (
+                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                  <TextInput
+                    style={[styles.dateInput, { flex: 1 }]}
+                    value={newDrinkName}
+                    onChangeText={setNewDrinkName}
+                    placeholder="Skriv namn på drycken"
+                    placeholderTextColor="#B6B1AA"
+                  />
+                  <Pressable
+                    onPress={() => {
+                      if (!newDrinkName.trim()) return;
+                      setOtherDrinks((d) => [...d, { id: String(Date.now()), name: newDrinkName.trim(), amount: 1 }]);
+                      setNewDrinkName('');
+                      setShowAddInput(false);
+                    }}
+                    style={styles.addButton}
+                  >
+                    <Text style={{ color: '#55786C', fontWeight: '700' }}>Lägg till</Text>
+                  </Pressable>
+                </View>
+              ) : (
+                <Pressable onPress={() => setShowAddInput(true)} style={{ alignSelf: 'flex-start' }}>
+                  <Text style={{ color: '#55786C', fontWeight: '700' }}>+ Lägg till ny</Text>
+                </Pressable>
+              )}
+            </View>
         </View>
 
         {/* Välmående */}
@@ -211,6 +248,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: 6,
+  },
+  addButton: {
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#E5EFE8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
   },
   pressed: { opacity: 0.8 },
   stepperIcon: { color: '#55786C', fontSize: 18, lineHeight: 18 },
