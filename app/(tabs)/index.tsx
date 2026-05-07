@@ -109,13 +109,9 @@ export default function HomeScreen() {
             iconName="add-circle"
             iconColor="#55786C"
           />
-          <HomeActionCard
-            title="Logga daglig info"
-            bg="#E6D7CC"
-            onPress={() => router.push('/daily-info')}
-            iconName="eco"
-            iconColor="#55786C"
-          />
+          <HomeActionCard title="Logga dryck" bg="#E6D7CC" onPress={() => router.push('/daily-drinks')} iconName="local-cafe" iconColor="#55786C" />
+          <HomeActionCard title="Logga mat" bg="#F3E6DD" onPress={() => router.push('/daily-food')} iconName="restaurant" iconColor="#55786C" />
+          <HomeActionCard title="Logga välmående" bg="#E5EFE8" onPress={() => router.push('/daily-wellbeing')} iconName="favorite-border" iconColor="#55786C" />
           <HomeActionCard title="Visa historik" bg="#EFEAE1" onPress={() => router.push('/history')} iconName="history" iconColor="#55786C" />
           <HomeActionCard title="Visa analys" bg="#E5EFE8" onPress={() => router.push('/insights')} iconName="trending-up" iconColor="#55786C" />
         </View>
